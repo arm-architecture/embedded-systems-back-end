@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1080" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">Arquitectura del firmware del robot con orugas</title>
+  <desc id="diagram-description">
+    Diagrama de los módulos del firmware, sus responsabilidades, flujos de
+    datos, endpoints HTTP y asignacion de tareas a los nucleos del ESP32.
+  </desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-start-amber" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M10,0 L0,5 L10,10 z" fill="#fbbf24"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #e5e7eb; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #aab7ca; }
+      .section { font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+      .box-title { font-size: 19px; font-weight: 700; }
+      .body { font-size: 15px; fill: #cbd5e1; }
+      .small { font-size: 13px; fill: #cbd5e1; }
+      .edge-label { font-size: 13px; font-weight: 600; }
+      .card { fill: #172235; stroke: #334155; stroke-width: 1.5; }
+      .code { font-family: "DejaVu Sans Mono", monospace; fill: #f8fafc; }
+      .line-blue { fill: none; stroke: #60a5fa; stroke-width: 2.5; }
+      .line-green { fill: none; stroke: #34d399; stroke-width: 2.5; }
+      .line-purple { fill: none; stroke: #c084fc; stroke-width: 2.5; }
+      .line-amber { fill: none; stroke: #fbbf24; stroke-width: 2.5; }
+      .line-gray { fill: none; stroke: #94a3b8; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" fill="#ff7575"/>
+  <text x="60" y="58" class="title">Arquitectura del firmware del robot con orugas</text>
+  <text x="60" y="86" class="subtitle">
+    Responsabilidades de los modulos, comunicacion entre ellos y ejecucion en FreeRTOS
+  </text>
+
+  <!-- Configuration and firmware entry point -->
+  <rect x="590" y="112" width="420" height="88" rx="14" class="card" fill="#ffffff"/>
+  <rect x="590" y="112" width="8" height="88" rx="4" fill="#94a3b8"/>
+  <text x="620" y="145" class="box-title">config.h</text>
+  <text x="620" y="171" class="body">Wi-Fi, pines, PWM, umbral y pinout de camara</text>
+
+  <rect x="590" y="250" width="420" height="112" rx="14" fill="#172b47" stroke="#60a5fa" stroke-width="2"/>
+  <text x="620" y="283" class="box-title">TrackedRobot.ino</text>
+  <text x="620" y="310" class="body">setup(): inicializa hardware y red; inicia tareas y servidores</text>
+  <text x="620" y="336" class="body">loop(): espera con vTaskDelay()</text>
+
+  <path d="M800 200 V250" class="line-gray" stroke-dasharray="6 6" marker-end="url(#arrow-gray)"/>
+  <text x="815" y="230" class="small">ajustes compartidos</text>
+
+  <!-- External client -->
+  <rect x="60" y="236" width="360" height="116" rx="14" class="card"/>
+  <rect x="60" y="236" width="8" height="116" rx="4" fill="#fbbf24"/>
+  <text x="88" y="270" class="box-title">Cliente / aplicacion</text>
+  <text x="88" y="298" class="body">Solicita video, comandos y lecturas</text>
+  <text x="88" y="326" class="body">HTTP: /stream, /cmd, /gas</text>
+
+  <!-- Main setup to execution groups -->
+  <path d="M670 362 V398 H500 V430" class="line-blue" marker-end="url(#arrow-blue)"/>
+  <path d="M930 362 V398 H1265 V430" class="line-blue" marker-end="url(#arrow-blue)"/>
+  <text x="505" y="393" class="small">inicializa / inicia servicios</text>
+  <text x="1070" y="393" class="small">inicia servidor de video</text>
+
+  <!-- FreeRTOS core containers -->
+  <rect x="45" y="430" width="900" height="420" rx="18" fill="#101b2c" stroke="#36506f" stroke-width="2"/>
+  <text x="70" y="463" class="section" fill="#93c5fd">CORE 0</text>
+  <text x="170" y="463" class="small">API web, telemetria y control de motores</text>
+
+  <rect x="975" y="430" width="580" height="420" rx="18" fill="#101b2c" stroke="#36506f" stroke-width="2"/>
+  <text x="1000" y="463" class="section" fill="#93c5fd">CORE 1</text>
+  <text x="1095" y="463" class="small">Servidor de video</text>
+
+  <!-- Core 0 modules -->
+  <rect x="85" y="500" width="340" height="125" rx="12" class="card"/>
+  <rect x="85" y="500" width="7" height="125" rx="3" fill="#34d399"/>
+  <text x="110" y="533" class="box-title">web_api.cpp</text>
+  <text x="110" y="560" class="body">HTTP :80, prioridad 6</text>
+  <text x="110" y="586" class="body">/cmd: motores; /gas: JSON</text>
+  <text x="110" y="610" class="small">Protege latestReading con portMUX</text>
+
+  <rect x="535" y="500" width="340" height="125" rx="12" class="card"/>
+  <rect x="535" y="500" width="7" height="125" rx="3" fill="#c084fc"/>
+  <text x="560" y="533" class="box-title">gasTelemetryTask</text>
+  <text x="560" y="560" class="body">FreeRTOS, prioridad 2</text>
+  <text x="560" y="586" class="body">Revisa la bandera cada 50 ms</text>
+  <text x="560" y="610" class="small">Lee el sensor y publica el resultado</text>
+
+  <rect x="85" y="680" width="340" height="110" rx="12" class="card"/>
+  <rect x="85" y="680" width="7" height="110" rx="3" fill="#60a5fa"/>
+  <text x="110" y="713" class="box-title">motor_control.cpp</text>
+  <text x="110" y="741" class="body">Direccion de las orugas y PWM</text>
+  <text x="110" y="767" class="small">Funciones llamadas por /cmd</text>
+
+  <rect x="535" y="680" width="340" height="110" rx="12" class="card"/>
+  <rect x="535" y="680" width="7" height="110" rx="3" fill="#c084fc"/>
+  <text x="560" y="713" class="box-title">gas_sensor.cpp</text>
+  <text x="560" y="741" class="body">ADC: promedia 4 muestras</text>
+  <text x="560" y="767" class="small">Timer 10 s: ISR solo activa gasFlag</text>
+
+  <!-- Core 1 module -->
+  <rect x="1020" y="500" width="490" height="145" rx="12" class="card"/>
+  <rect x="1020" y="500" width="7" height="145" rx="3" fill="#60a5fa"/>
+  <text x="1045" y="535" class="box-title">camera_server.cpp</text>
+  <text x="1045" y="563" class="body">HTTP :81, prioridad 5</text>
+  <text x="1045" y="590" class="body">/stream: envia frames JPEG como MJPEG</text>
+  <text x="1045" y="618" class="small">Inicializa la camara OV2640</text>
+
+  <rect x="1070" y="700" width="390" height="92" rx="12" fill="#2a2114" stroke="#8a6720" stroke-width="1.5"/>
+  <text x="1095" y="735" class="box-title">Camara OV2640</text>
+  <text x="1095" y="763" class="body">Frames JPEG desde PSRAM</text>
+
+  <!-- Outside-core hardware -->
+  <rect x="85" y="900" width="340" height="92" rx="12" fill="#2a2114" stroke="#8a6720" stroke-width="1.5"/>
+  <text x="110" y="936" class="box-title">L298N + motores</text>
+  <text x="110" y="965" class="body">Dos orugas del robot</text>
+
+  <rect x="535" y="900" width="340" height="92" rx="12" fill="#2a2114" stroke="#8a6720" stroke-width="1.5"/>
+  <text x="560" y="936" class="box-title">Sensor de gas MQ-2</text>
+  <text x="560" y="965" class="body">Salida analogica por GPIO 32</text>
+
+  <!-- Module relationships and data paths -->
+  <path d="M255 625 V680" class="line-blue" marker-end="url(#arrow-blue)"/>
+  <text x="268" y="658" class="small">llama</text>
+
+  <path d="M535 555 H425" class="line-purple" marker-end="url(#arrow-purple)"/>
+  <text x="434" y="540" class="small">actualiza lectura</text>
+
+  <path d="M705 625 V680" class="line-purple" marker-end="url(#arrow-purple)"/>
+  <text x="720" y="658" class="small">consulta / lee</text>
+
+  <path d="M255 790 V900" class="line-blue" marker-end="url(#arrow-blue)"/>
+  <text x="270" y="851" class="small">GPIO + PWM</text>
+
+  <path d="M705 900 V790" class="line-purple" marker-end="url(#arrow-purple)"/>
+  <text x="720" y="851" class="small">ADC</text>
+
+  <path d="M1265 700 V645" class="line-blue" marker-end="url(#arrow-blue)"/>
+  <text x="1280" y="679" class="small">captura</text>
+
+  <!-- Client requests and streams -->
+  <path d="M420 273 H460 V478 H255 V500" class="line-amber" marker-start="url(#arrow-start-amber)" marker-end="url(#arrow-amber)"/>
+  <rect x="270" y="442" width="178" height="25" rx="6" fill="#0b1220"/>
+  <text x="280" y="460" class="edge-label" fill="#fbbf24">GET /cmd y /gas</text>
+
+  <path d="M420 315 H475 V485 H1525 V572 H1510" class="line-amber" marker-start="url(#arrow-start-amber)" marker-end="url(#arrow-amber)"/>
+  <rect x="1120" y="470" width="155" height="25" rx="6" fill="#0b1220"/>
+  <text x="1130" y="488" class="edge-label" fill="#fbbf24">GET /stream</text>
+
+  <!-- Legend -->
+  <rect x="985" y="900" width="570" height="92" rx="12" fill="#111c2c" stroke="#334155" stroke-width="1.5"/>
+  <text x="1010" y="928" class="section">LEYENDA</text>
+  <path d="M1015 955 H1060" class="line-blue" marker-end="url(#arrow-blue)"/>
+  <text x="1070" y="960" class="small">llamadas / control</text>
+  <path d="M1230 955 H1275" class="line-purple" marker-end="url(#arrow-purple)"/>
+  <text x="1285" y="960" class="small">datos del sensor</text>
+  <path d="M1015 978 H1060" class="line-amber" marker-end="url(#arrow-amber)"/>
+  <text x="1070" y="983" class="small">solicitudes HTTP</text>
+  <path d="M1230 978 H1275" class="line-gray" stroke-dasharray="6 6" marker-end="url(#arrow-gray)"/>
+  <text x="1285" y="983" class="small">configuracion</text>
+</svg>
