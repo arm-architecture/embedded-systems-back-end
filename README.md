@@ -18,7 +18,7 @@ Firmware para una placa **Freenove ESP32-WROVER-CAM (FNK0060)**. Controla dos mo
 | `camera_server.h`   | Declara la inicialización de la cámara y el servidor de video.                                                       |
 | `camera_server.cpp` | Inicializa la cámara, usa JPEG nativo o conversión JPEG por software (`RGB565`) y sirve MJPEG en el puerto `81`. |
 | `fan_control.h`     | Declara la inicialización y el control PWM del ventilador.                                                            |
-| `fan_control.cpp`   | Configura el PWM de `25 kHz` y ajusta el ciclo activo (`0` o `80–255`).                                         |
+| `fan_control.cpp`   | Configura el PWM de `25 kHz` y aplica el ciclo activo solicitado (`0–255`).                                         |
 | `gas_sensor.h`      | Define `GasReading` y la interfaz de lectura del MQ-2.                                                               |
 | `gas_sensor.cpp`    | Lee el ADC de 12 bits, promedia 4 muestras y programa reportes periódicos cada 10 s.                                  |
 | `motor_control.h`   | Declara las funciones de movimiento y parada de las orugas.                                                            |
@@ -40,7 +40,7 @@ No se incluyen archivos de configuración de compilación de Arduino CLI o Platf
 | Motores, dirección A  | `IN1 14`, `IN2 13`                                                                              | L298N, movimiento bidireccional.                                                                                                                    |
 | Motores, dirección B  | `IN3 12`, `IN4 15`                                                                              | L298N, movimiento bidireccional.                                                                                                                    |
 | Motores, velocidad     | `ENA` y `ENB` comparten `GPIO 33`                                                             | PWM común a `1 kHz`; retira los jumpers `ENA`/`ENB` y conecta ambas entradas a `GPIO 33` para regular velocidad (`DEFAULT_SPEED = 200`). |
-| Ventilador Foxconn 5 V | PWM `GPIO 2`                                                                                      | PWM no invertido, `25 kHz`, resolución de 8 bits (`FAN_MIN_DUTY = 80`, `FAN_DEFAULT_DUTY = 128`).                                            |
+| Ventilador Foxconn 5 V | PWM `GPIO 2`                                                                                      | PWM no invertido, `25 kHz`, resolución de 8 bits (`FAN_DEFAULT_DUTY = 255`).                                            |
 | Sensor MQ-2            | `GPIO 32` (`ADC1`)                                                                              | Salida analógica con divisor externo `10 kΩ / 10 kΩ`; umbral de alerta `GAS_ALERT_THRESHOLD_V = 1.25f`.                                      |
 
 Alimenta el ventilador desde el convertidor externo de 5 V y comparte tierra con el ESP32. No alimentes el ventilador desde un GPIO. El cable de tacómetro no se usa: el firmware no calcula ni publica RPM.
@@ -71,16 +71,17 @@ Los endpoints REST permiten solicitudes CORS desde cualquier origen, atienden pr
 | `GET http://<robot-ip>/cmd?dir=R&speed=200` | `{"status":"ok","dir":"R","speed":200}`                              | Girar a la derecha.                                |
 | `GET http://<robot-ip>/cmd?dir=S`           | `{"status":"ok","dir":"S","speed":200}`                              | Detener ambos motores.                             |
 | `GET http://<robot-ip>/fan?speed=128`       | `{"status":"ok","requested_duty":128,"applied_duty":128}`            | Aplicar ciclo PWM `128/255` al ventilador.       |
-| `GET http://<robot-ip>/fan`                 | `{"status":"ok","requested_duty":128,"applied_duty":128}`            | Aplicar el ciclo predeterminado del ventilador.    |
+| `GET http://<robot-ip>/fan`                 | `{"status":"ok","requested_duty":255,"applied_duty":255}`            | Aplicar el ciclo predeterminado del ventilador (máximo). |
 | `GET http://<robot-ip>/fan?speed=0`         | `{"status":"ok","requested_duty":0,"applied_duty":0}`                | Apagar el ventilador.                              |
 | `GET http://<robot-ip>/gas`                 | `{"raw":480,"pin_v":0.39,"sensor_v":0.78,"alert":false}`             | Obtener la lectura más reciente del MQ-2 en JSON. |
-| `GET http://<robot-ip>/status`              | `{"status":"ok","wifi":"connected","ip":"192.168.1.100","rssi":-55}` | Consultar el estado de red del ESP32.              |
+| `GET http://<robot-ip>/status`              | `{"status":"ok","wifi":"connected","ip":"192.168.1.100","api_url":"http://192.168.1.100/","stream_url":"http://192.168.1.100:81/stream","rssi":-55}` | Consultar el estado de red y obtener las URL del API y video. |
 | `GET http://<robot-ip>:81/stream`           | Flujo JPEG `multipart/x-mixed-replace`                               | Recibir video MJPEG de la cámara.                 |
 
 ### Reglas de los endpoints
 
 - **`/cmd`**: Acepta `dir` con los códigos `F`, `B`, `L`, `R`, `S` o los nombres completos `forward`, `backward`, `left`, `right`, `stop` (insensible a mayúsculas/minúsculas). Acepta `speed` de `0` a `255` (si se omite `speed`, aplica `DEFAULT_SPEED = 200`). Si falta `dir`, detiene los motores (`S`); si `dir` no es válido o `speed` no es un entero dentro del rango, detiene los motores y devuelve `400 Bad Request`. Si el PWM de motor no está listo devuelve `503 Service Unavailable`.
-- **`/fan`**: Acepta `speed` de `0` a `255`. El valor `0` apaga el ventilador; los valores de `1` a `79` se elevan al mínimo activo `80` (`FAN_MIN_DUTY`). Si la solicitud no tiene query string, aplica `128` (`FAN_DEFAULT_DUTY`); si hay query string, debe incluir un `speed` válido. Un valor inválido devuelve `400 Bad Request`; si el PWM no está listo devuelve `503 Service Unavailable`. No existe telemetría de RPM.
+- **`/fan`**: Acepta `speed` de `0` a `255` y aplica el valor solicitado sin cambios; `0` apaga el ventilador. Si la solicitud no tiene query string, aplica `255` (`FAN_DEFAULT_DUTY`); si hay query string, debe incluir un `speed` válido. Un valor inválido devuelve `400 Bad Request`; si el PWM no está listo devuelve `503 Service Unavailable`. No existe telemetría de RPM.
+- **`/status`**: Devuelve el estado de Wi-Fi, la IP, `api_url` (base HTTP del robot), `stream_url` (MJPEG en el puerto `81`) y RSSI.
 - **`/gas`**: Incluye `raw` (`0–4095`), `pin_v` (voltaje medido tras el divisor), `sensor_v` (estimación antes del divisor) y `alert` (`true` cuando `pin_v >= 1.25 V`). El firmware protege contra valores `NaN`/`Inf` para no romper el parser JSON del cliente.
 - **`:81/stream`**: Transmite partes JPEG con CORS habilitado y `lru_purge_enable = true` (si la app Android se reconecta, descarta el socket anterior). No es una respuesta JSON ni implementa preflight `OPTIONS`.
 

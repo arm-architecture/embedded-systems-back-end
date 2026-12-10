@@ -41,8 +41,7 @@ static constexpr char WIFI_PASS[] = "123456789Xx";
 #define FAN_PWM_PIN 2
 #define FAN_PWM_CHANNEL 4
 #define FAN_PWM_FREQ 25000
-#define FAN_MIN_DUTY 80
-#define FAN_DEFAULT_DUTY 128
+#define FAN_DEFAULT_DUTY 255
 
 // Shared PWM configuration
 #define PWM_RES 8

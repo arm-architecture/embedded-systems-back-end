@@ -239,10 +239,12 @@ static esp_err_t statusHandler(httpd_req_t *req)
              ipAddr[3]);
   }
 
-  char json[160];
+  char json[256];
   snprintf(json, sizeof(json),
-           "{\"status\":\"ok\",\"wifi\":\"%s\",\"ip\":\"%s\",\"rssi\":%ld}",
-           connected ? "connected" : "disconnected", ip,
+           "{\"status\":\"ok\",\"wifi\":\"%s\",\"ip\":\"%s\","
+           "\"api_url\":\"http://%s/\","
+           "\"stream_url\":\"http://%s:81/stream\",\"rssi\":%ld}",
+           connected ? "connected" : "disconnected", ip, ip, ip,
            connected ? static_cast<long>(WiFi.RSSI()) : 0L);
   return httpd_resp_send(req, json, strlen(json));
 }

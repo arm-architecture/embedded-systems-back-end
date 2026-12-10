@@ -11,7 +11,7 @@
 /** Configures the fan PWM output and starts it at the default duty. */
 bool initFanControl();
 
-/** Applies a requested duty, clamping active values to the fan's usable range. */
+/** Applies the requested duty unchanged, including zero to stop the fan. */
 bool setFanDuty(uint8_t requestedDuty, uint8_t &appliedDuty);
 
 #endif

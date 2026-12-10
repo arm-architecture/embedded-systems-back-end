@@ -62,10 +62,10 @@ void turnLeft(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  digitalWrite(MOTOR_A_IN1, LOW);
-  digitalWrite(MOTOR_A_IN2, HIGH);
-  digitalWrite(MOTOR_B_IN3, HIGH);
-  digitalWrite(MOTOR_B_IN4, LOW);
+  digitalWrite(MOTOR_A_IN1, HIGH);
+  digitalWrite(MOTOR_A_IN2, LOW);
+  digitalWrite(MOTOR_B_IN3, LOW);
+  digitalWrite(MOTOR_B_IN4, HIGH);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 
@@ -73,10 +73,10 @@ void turnRight(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  digitalWrite(MOTOR_A_IN1, HIGH);
-  digitalWrite(MOTOR_A_IN2, LOW);
-  digitalWrite(MOTOR_B_IN3, LOW);
-  digitalWrite(MOTOR_B_IN4, HIGH);
+  digitalWrite(MOTOR_A_IN1, LOW);
+  digitalWrite(MOTOR_A_IN2, HIGH);
+  digitalWrite(MOTOR_B_IN3, HIGH);
+  digitalWrite(MOTOR_B_IN4, LOW);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 

@@ -39,18 +39,7 @@ bool setFanDuty(uint8_t requestedDuty, uint8_t &appliedDuty)
     return false;
   }
 
-  if (requestedDuty == 0)
-  {
-    appliedDuty = 0;
-  }
-  else if (requestedDuty < FAN_MIN_DUTY)
-  {
-    appliedDuty = FAN_MIN_DUTY;
-  }
-  else
-  {
-    appliedDuty = requestedDuty;
-  }
+  appliedDuty = requestedDuty;
 
   return ledcWrite(FAN_PWM_PIN, appliedDuty);
 }
