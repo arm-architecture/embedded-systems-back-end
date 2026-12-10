@@ -1,6 +1,6 @@
 /**
  * @file web_api.h
- * @brief Public interface for the robot control and gas-reading HTTP API.
+ * @brief Public interface for the robot control and telemetry HTTP API.
  */
 
 #ifndef WEB_API_H

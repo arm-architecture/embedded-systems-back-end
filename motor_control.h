@@ -8,8 +8,11 @@
 
 #include <Arduino.h>
 
-/** Configures motor pins and leaves the motors stopped. */
-void initMotors();
+/** Configures motor pins and PWM, leaving both tracks stopped. */
+bool initMotors();
+
+/** Returns true when the shared motor PWM output initialized successfully. */
+bool motorsReady();
 
 /** Drives both tracks forward at the requested PWM duty cycle (0-255). */
 void moveForward(uint8_t speed);

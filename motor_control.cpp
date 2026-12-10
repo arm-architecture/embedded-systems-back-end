@@ -6,66 +6,92 @@
 #include "motor_control.h"
 #include "config.h"
 
-void initMotors()
+static bool motorPwmReady = false;
+
+bool initMotors()
 {
-  pinMode(MOTOR_L_IN1, OUTPUT);
-  pinMode(MOTOR_L_IN2, OUTPUT);
-  pinMode(MOTOR_R_IN3, OUTPUT);
-  pinMode(MOTOR_R_IN4, OUTPUT);
+  motorPwmReady = false;
+  pinMode(MOTOR_A_IN1, OUTPUT);
+  pinMode(MOTOR_A_IN2, OUTPUT);
+  pinMode(MOTOR_B_IN3, OUTPUT);
+  pinMode(MOTOR_B_IN4, OUTPUT);
+  pinMode(MOTOR_EN_PWM, OUTPUT);
+  digitalWrite(MOTOR_A_IN1, LOW);
+  digitalWrite(MOTOR_A_IN2, LOW);
+  digitalWrite(MOTOR_B_IN3, LOW);
+  digitalWrite(MOTOR_B_IN4, LOW);
+  digitalWrite(MOTOR_EN_PWM, LOW);
 
-  // ESP32 Arduino Core 3.x LEDC PWM setup
-  ledcAttach(MOTOR_L_EN, PWM_FREQ, PWM_RES);
-  ledcAttach(MOTOR_R_EN, PWM_FREQ, PWM_RES);
+  if (!ledcAttachChannel(MOTOR_EN_PWM, MOTOR_PWM_FREQ, PWM_RES,
+                         MOTOR_PWM_CHANNEL))
+  {
+    return false;
+  }
+  motorPwmReady = ledcWrite(MOTOR_EN_PWM, 0);
+  return motorPwmReady;
+}
 
-  stopMotors();
+bool motorsReady()
+{
+  return motorPwmReady;
 }
 
 void moveForward(uint8_t speed)
 {
-  digitalWrite(MOTOR_L_IN1, HIGH);
-  digitalWrite(MOTOR_L_IN2, LOW);
-  digitalWrite(MOTOR_R_IN3, HIGH);
-  digitalWrite(MOTOR_R_IN4, LOW);
-  ledcWrite(MOTOR_L_EN, speed);
-  ledcWrite(MOTOR_R_EN, speed);
+  if (!motorPwmReady)
+    return;
+  digitalWrite(MOTOR_A_IN1, HIGH);
+  digitalWrite(MOTOR_A_IN2, LOW);
+  digitalWrite(MOTOR_B_IN3, HIGH);
+  digitalWrite(MOTOR_B_IN4, LOW);
+  ledcWrite(MOTOR_EN_PWM, speed);
 }
 
 void moveBackward(uint8_t speed)
 {
-  digitalWrite(MOTOR_L_IN1, LOW);
-  digitalWrite(MOTOR_L_IN2, HIGH);
-  digitalWrite(MOTOR_R_IN3, LOW);
-  digitalWrite(MOTOR_R_IN4, HIGH);
-  ledcWrite(MOTOR_L_EN, speed);
-  ledcWrite(MOTOR_R_EN, speed);
+  if (!motorPwmReady)
+    return;
+  digitalWrite(MOTOR_A_IN1, LOW);
+  digitalWrite(MOTOR_A_IN2, HIGH);
+  digitalWrite(MOTOR_B_IN3, LOW);
+  digitalWrite(MOTOR_B_IN4, HIGH);
+  ledcWrite(MOTOR_EN_PWM, speed);
 }
 
 void turnLeft(uint8_t speed)
 {
-  digitalWrite(MOTOR_L_IN1, LOW);
-  digitalWrite(MOTOR_L_IN2, HIGH);
-  digitalWrite(MOTOR_R_IN3, HIGH);
-  digitalWrite(MOTOR_R_IN4, LOW);
-  ledcWrite(MOTOR_L_EN, speed);
-  ledcWrite(MOTOR_R_EN, speed);
+  if (!motorPwmReady)
+    return;
+  digitalWrite(MOTOR_A_IN1, LOW);
+  digitalWrite(MOTOR_A_IN2, HIGH);
+  digitalWrite(MOTOR_B_IN3, HIGH);
+  digitalWrite(MOTOR_B_IN4, LOW);
+  ledcWrite(MOTOR_EN_PWM, speed);
 }
 
 void turnRight(uint8_t speed)
 {
-  digitalWrite(MOTOR_L_IN1, HIGH);
-  digitalWrite(MOTOR_L_IN2, LOW);
-  digitalWrite(MOTOR_R_IN3, LOW);
-  digitalWrite(MOTOR_R_IN4, HIGH);
-  ledcWrite(MOTOR_L_EN, speed);
-  ledcWrite(MOTOR_R_EN, speed);
+  if (!motorPwmReady)
+    return;
+  digitalWrite(MOTOR_A_IN1, HIGH);
+  digitalWrite(MOTOR_A_IN2, LOW);
+  digitalWrite(MOTOR_B_IN3, LOW);
+  digitalWrite(MOTOR_B_IN4, HIGH);
+  ledcWrite(MOTOR_EN_PWM, speed);
 }
 
 void stopMotors()
 {
-  digitalWrite(MOTOR_L_IN1, LOW);
-  digitalWrite(MOTOR_L_IN2, LOW);
-  digitalWrite(MOTOR_R_IN3, LOW);
-  digitalWrite(MOTOR_R_IN4, LOW);
-  ledcWrite(MOTOR_L_EN, 0);
-  ledcWrite(MOTOR_R_EN, 0);
+  digitalWrite(MOTOR_A_IN1, LOW);
+  digitalWrite(MOTOR_A_IN2, LOW);
+  digitalWrite(MOTOR_B_IN3, LOW);
+  digitalWrite(MOTOR_B_IN4, LOW);
+  if (motorPwmReady)
+  {
+    ledcWrite(MOTOR_EN_PWM, 0);
+  }
+  else
+  {
+    digitalWrite(MOTOR_EN_PWM, LOW);
+  }
 }

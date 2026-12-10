@@ -8,13 +8,20 @@
 
 static hw_timer_t *gasTimer = NULL;
 static volatile bool gasFlag = false;
+static portMUX_TYPE gasMux = portMUX_INITIALIZER_UNLOCKED;
 
 // Ultra-fast IRAM interrupt service routine: sets flag every 10 seconds
-void IRAM_ATTR onGasTimerISR() { gasFlag = true; }
+void IRAM_ATTR onGasTimerISR()
+{
+  portENTER_CRITICAL_ISR(&gasMux);
+  gasFlag = true;
+  portEXIT_CRITICAL_ISR(&gasMux);
+}
 
 void initGasSensor()
 {
   analogReadResolution(12); // 0 - 4095
+  analogSetPinAttenuation(MQ2_ANALOG_PIN, ADC_11db);
 
   // Configure 1 MHz hardware timer (1 tick = 1 microsecond)
   gasTimer = timerBegin(1000000);
@@ -22,9 +29,20 @@ void initGasSensor()
   timerAlarm(gasTimer, GAS_REPORT_INTERVAL_US, true, 0);
 }
 
-bool isGasReportDue() { return gasFlag; }
+bool isGasReportDue()
+{
+  portENTER_CRITICAL(&gasMux);
+  bool due = gasFlag;
+  portEXIT_CRITICAL(&gasMux);
+  return due;
+}
 
-void clearGasReportFlag() { gasFlag = false; }
+void clearGasReportFlag()
+{
+  portENTER_CRITICAL(&gasMux);
+  gasFlag = false;
+  portEXIT_CRITICAL(&gasMux);
+}
 
 GasReading readGasSensor()
 {
@@ -32,7 +50,7 @@ GasReading readGasSensor()
   long sum = 0;
   for (int i = 0; i < 4; i++)
   {
-    sum += analogRead(MQ2_PIN);
+    sum += analogRead(MQ2_ANALOG_PIN);
   }
   
   int avgRaw = constrain((int)(sum / 4), 0, 4095);
