@@ -18,7 +18,7 @@ Firmware para una placa **Freenove ESP32-WROVER-CAM (FNK0060)**. Controla dos mo
 | `camera_server.h`   | Declara la inicialización de la cámara y el servidor de video.                                                       |
 | `camera_server.cpp` | Inicializa la cámara, usa JPEG nativo o conversión JPEG por software (`RGB565`) y sirve MJPEG en el puerto `81`. |
 | `fan_control.h`     | Declara la inicialización y el control PWM del ventilador.                                                            |
-| `fan_control.cpp`   | Configura el PWM de `25 kHz` y aplica el ciclo activo solicitado (`0–255`).                                         |
+| `fan_control.cpp`   | Configura el PWM de `25 kHz` y aplica el ciclo activo solicitado (`0–255`).                                       |
 | `gas_sensor.h`      | Define `GasReading` y la interfaz de lectura del MQ-2.                                                               |
 | `gas_sensor.cpp`    | Lee el ADC de 12 bits, promedia 4 muestras y programa reportes periódicos cada 10 s.                                  |
 | `motor_control.h`   | Declara las funciones de movimiento y parada de las orugas.                                                            |
@@ -40,7 +40,7 @@ No se incluyen archivos de configuración de compilación de Arduino CLI o Platf
 | Motores, dirección A  | `IN1 14`, `IN2 13`                                                                              | L298N, movimiento bidireccional.                                                                                                                    |
 | Motores, dirección B  | `IN3 12`, `IN4 15`                                                                              | L298N, movimiento bidireccional.                                                                                                                    |
 | Motores, velocidad     | `ENA` y `ENB` comparten `GPIO 33`                                                             | PWM común a `1 kHz`; retira los jumpers `ENA`/`ENB` y conecta ambas entradas a `GPIO 33` para regular velocidad (`DEFAULT_SPEED = 200`). |
-| Ventilador Foxconn 5 V | PWM `GPIO 2`                                                                                      | PWM no invertido, `25 kHz`, resolución de 8 bits (`FAN_DEFAULT_DUTY = 255`).                                            |
+| Ventilador Foxconn 5 V | PWM `GPIO 2`                                                                                      | PWM no invertido, `25 kHz`, resolución de 8 bits (`FAN_DEFAULT_DUTY = 255`).                                                                   |
 | Sensor MQ-2            | `GPIO 32` (`ADC1`)                                                                              | Salida analógica con divisor externo `10 kΩ / 10 kΩ`; umbral de alerta `GAS_ALERT_THRESHOLD_V = 1.25f`.                                      |
 
 Alimenta el ventilador desde el convertidor externo de 5 V y comparte tierra con el ESP32. No alimentes el ventilador desde un GPIO. El cable de tacómetro no se usa: el firmware no calcula ni publica RPM.
@@ -63,19 +63,21 @@ El servidor de control escucha en el puerto `80` y el servidor de video en el pu
 
 Los endpoints REST permiten solicitudes CORS desde cualquier origen, atienden preflight `OPTIONS` para solicitudes `GET` con encabezados `Accept` o `Content-Type` y cierran cada conexión limpiamente (`Connection: close`) para evitar el agotamiento de sockets LwIP. El servidor usa HTTP sin cifrar; una página web servida por HTTPS puede bloquear estas solicitudes como contenido mixto, mientras que la app Android habilita `usesCleartextTraffic="true"` para la red local.
 
-| Solicitud                                     | Respuesta / Contenido                                                  | Propósito                                         |
-| --------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------- |
-| `GET http://<robot-ip>/cmd?dir=F&speed=200` | `{"status":"ok","dir":"F","speed":200}`                              | Avanzar.                                           |
-| `GET http://<robot-ip>/cmd?dir=B&speed=200` | `{"status":"ok","dir":"B","speed":200}`                              | Retroceder.                                        |
-| `GET http://<robot-ip>/cmd?dir=L&speed=200` | `{"status":"ok","dir":"L","speed":200}`                              | Girar a la izquierda.                              |
-| `GET http://<robot-ip>/cmd?dir=R&speed=200` | `{"status":"ok","dir":"R","speed":200}`                              | Girar a la derecha.                                |
-| `GET http://<robot-ip>/cmd?dir=S`           | `{"status":"ok","dir":"S","speed":200}`                              | Detener ambos motores.                             |
-| `GET http://<robot-ip>/fan?speed=128`       | `{"status":"ok","requested_duty":128,"applied_duty":128}`            | Aplicar ciclo PWM `128/255` al ventilador.       |
-| `GET http://<robot-ip>/fan`                 | `{"status":"ok","requested_duty":255,"applied_duty":255}`            | Aplicar el ciclo predeterminado del ventilador (máximo). |
-| `GET http://<robot-ip>/fan?speed=0`         | `{"status":"ok","requested_duty":0,"applied_duty":0}`                | Apagar el ventilador.                              |
-| `GET http://<robot-ip>/gas`                 | `{"raw":480,"pin_v":0.39,"sensor_v":0.78,"alert":false}`             | Obtener la lectura más reciente del MQ-2 en JSON. |
+El sentido de giro se configura de forma independiente: `L` invierte las señales de ambos lados del puente H respecto de `R`, de modo que las orugas giran en direcciones opuestas.
+
+| Solicitud                                     | Respuesta / Contenido                                                                                                                                  | Propósito                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `GET http://<robot-ip>/cmd?dir=F&speed=200` | `{"status":"ok","dir":"F","speed":200}`                                                                                                              | Avanzar.                                                      |
+| `GET http://<robot-ip>/cmd?dir=B&speed=200` | `{"status":"ok","dir":"B","speed":200}`                                                                                                              | Retroceder.                                                   |
+| `GET http://<robot-ip>/cmd?dir=L&speed=200` | `{"status":"ok","dir":"L","speed":200}`                                                                                                              | Girar a la izquierda.                                         |
+| `GET http://<robot-ip>/cmd?dir=R&speed=200` | `{"status":"ok","dir":"R","speed":200}`                                                                                                              | Girar a la derecha.                                           |
+| `GET http://<robot-ip>/cmd?dir=S`           | `{"status":"ok","dir":"S","speed":200}`                                                                                                              | Detener ambos motores.                                        |
+| `GET http://<robot-ip>/fan?speed=128`       | `{"status":"ok","requested_duty":128,"applied_duty":128}`                                                                                            | Aplicar ciclo PWM `128/255` al ventilador.                  |
+| `GET http://<robot-ip>/fan`                 | `{"status":"ok","requested_duty":255,"applied_duty":255}`                                                                                            | Aplicar el ciclo predeterminado del ventilador (máximo).     |
+| `GET http://<robot-ip>/fan?speed=0`         | `{"status":"ok","requested_duty":0,"applied_duty":0}`                                                                                                | Apagar el ventilador.                                         |
+| `GET http://<robot-ip>/gas`                 | `{"raw":480,"pin_v":0.39,"sensor_v":0.78,"alert":false}`                                                                                             | Obtener la lectura más reciente del MQ-2 en JSON.            |
 | `GET http://<robot-ip>/status`              | `{"status":"ok","wifi":"connected","ip":"192.168.1.100","api_url":"http://192.168.1.100/","stream_url":"http://192.168.1.100:81/stream","rssi":-55}` | Consultar el estado de red y obtener las URL del API y video. |
-| `GET http://<robot-ip>:81/stream`           | Flujo JPEG `multipart/x-mixed-replace`                               | Recibir video MJPEG de la cámara.                 |
+| `GET http://<robot-ip>:81/stream`           | Flujo JPEG `multipart/x-mixed-replace`                                                                                                               | Recibir video MJPEG de la cámara.                            |
 
 ### Reglas de los endpoints
 
@@ -114,6 +116,8 @@ La aplicación móvil Kotlin (`master-esp32-app`) interactúa directamente con e
 3. Inicializa el MQ-2 y publica una lectura inicial en `/gas`.
 4. `gasTelemetryTask` corre en **Core 0** (prioridad `2`), revisa cada `50 ms` la bandera del temporizador por hardware y toma una lectura cada `10` segundos. La interrupción (`onGasTimerISR`) únicamente activa la bandera.
 5. El servidor de video corre en **Core 1** (puerto `81`, prioridad `5`). La API HTTP corre en **Core 0** (puerto `80`, prioridad `6`). `loop()` espera inactivo con `vTaskDelay()`.
+
+Si se pierde la conexión Wi-Fi después de haber estado conectado, `loop()` detiene inmediatamente los motores y intenta reconectarse cada `15` segundos. Una vez restablecida la red, vuelve a imprimir en el monitor serial la IP y las URL del API y del flujo de video.
 
 ---
 
