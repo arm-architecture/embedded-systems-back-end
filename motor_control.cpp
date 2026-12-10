@@ -8,6 +8,16 @@
 
 static bool motorPwmReady = false;
 
+static void setMotorDirections(bool motorAForward, bool motorBForward)
+{
+  const bool motorAElectricalForward = motorAForward != MOTOR_A_REVERSED;
+  const bool motorBElectricalForward = motorBForward != MOTOR_B_REVERSED;
+  digitalWrite(MOTOR_A_IN1, motorAElectricalForward ? HIGH : LOW);
+  digitalWrite(MOTOR_A_IN2, motorAElectricalForward ? LOW : HIGH);
+  digitalWrite(MOTOR_B_IN3, motorBElectricalForward ? HIGH : LOW);
+  digitalWrite(MOTOR_B_IN4, motorBElectricalForward ? LOW : HIGH);
+}
+
 bool initMotors()
 {
   motorPwmReady = false;
@@ -40,10 +50,7 @@ void moveForward(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  digitalWrite(MOTOR_A_IN1, HIGH);
-  digitalWrite(MOTOR_A_IN2, LOW);
-  digitalWrite(MOTOR_B_IN3, HIGH);
-  digitalWrite(MOTOR_B_IN4, LOW);
+  setMotorDirections(true, true);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 
@@ -51,10 +58,7 @@ void moveBackward(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  digitalWrite(MOTOR_A_IN1, LOW);
-  digitalWrite(MOTOR_A_IN2, HIGH);
-  digitalWrite(MOTOR_B_IN3, LOW);
-  digitalWrite(MOTOR_B_IN4, HIGH);
+  setMotorDirections(false, false);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 
@@ -62,10 +66,7 @@ void turnLeft(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  digitalWrite(MOTOR_A_IN1, HIGH);
-  digitalWrite(MOTOR_A_IN2, LOW);
-  digitalWrite(MOTOR_B_IN3, LOW);
-  digitalWrite(MOTOR_B_IN4, HIGH);
+  setMotorDirections(true, false);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 
@@ -73,10 +74,7 @@ void turnRight(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  digitalWrite(MOTOR_A_IN1, LOW);
-  digitalWrite(MOTOR_A_IN2, HIGH);
-  digitalWrite(MOTOR_B_IN3, HIGH);
-  digitalWrite(MOTOR_B_IN4, LOW);
+  setMotorDirections(false, true);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 

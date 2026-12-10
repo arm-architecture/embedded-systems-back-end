@@ -63,7 +63,7 @@ El servidor de control escucha en el puerto `80` y el servidor de video en el pu
 
 Los endpoints REST permiten solicitudes CORS desde cualquier origen, atienden preflight `OPTIONS` para solicitudes `GET` con encabezados `Accept` o `Content-Type` y cierran cada conexión limpiamente (`Connection: close`) para evitar el agotamiento de sockets LwIP. El servidor usa HTTP sin cifrar; una página web servida por HTTPS puede bloquear estas solicitudes como contenido mixto, mientras que la app Android habilita `usesCleartextTraffic="true"` para la red local.
 
-El sentido de giro se configura de forma independiente: `L` invierte las señales de ambos lados del puente H respecto de `R`, de modo que las orugas giran en direcciones opuestas.
+El firmware invierte por defecto la polaridad eléctrica del canal B (`MOTOR_B_REVERSED = true`) para compensar el montaje enfrentado de las orugas y hacer que `F` impulse ambos lados hacia delante. Si el lado A es el que está invertido en tu montaje, cambia `MOTOR_A_REVERSED` a `true` y `MOTOR_B_REVERSED` a `false` en `config.h`. Los giros `L` y `R` invierten el sentido lógico de las orugas para pivotar.
 
 | Solicitud                                     | Respuesta / Contenido                                                                                                                                  | Propósito                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |

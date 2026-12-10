@@ -31,6 +31,9 @@ static constexpr char WIFI_PASS[] = "123456789Xx";
 #define MOTOR_B_IN3 12
 // GPIO15 is also a strapping pin; keep the driver input high-impedance at reset.
 #define MOTOR_B_IN4 15
+// Invert a motor channel when needed to make both tracks move forward together.
+static constexpr bool MOTOR_A_REVERSED = false;
+static constexpr bool MOTOR_B_REVERSED = true;
 #define MOTOR_EN_PWM 33
 // Camera uses timer 0/channel 0. Core 3 maps channel 2 to timer 1 and 4 to timer 2.
 #define MOTOR_PWM_CHANNEL 2
