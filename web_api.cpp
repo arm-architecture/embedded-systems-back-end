@@ -86,7 +86,7 @@ static esp_err_t cmdHandler(httpd_req_t *req)
   {
     stopMotors();
     return sendApiError(req, "503 Service Unavailable",
-                        "{\"status\":\"error\",\"message\":\"motor PWM is unavailable\"}");
+                        "{\"status\":\"error\",\"message\":\"El PWM de los motores no está disponible\"}");
   }
 
   char query[128] = {0};
@@ -104,7 +104,7 @@ static esp_err_t cmdHandler(httpd_req_t *req)
     {
       stopMotors();
       return sendApiError(req, "400 Bad Request",
-                          "{\"status\":\"error\",\"message\":\"dir is too long\"}");
+                          "{\"status\":\"error\",\"message\":\"El parámetro dir es demasiado largo\"}");
     }
 
     esp_err_t speedResult =
@@ -113,7 +113,7 @@ static esp_err_t cmdHandler(httpd_req_t *req)
     {
       stopMotors();
       return sendApiError(req, "400 Bad Request",
-                          "{\"status\":\"error\",\"message\":\"speed is too long\"}");
+                          "{\"status\":\"error\",\"message\":\"El parámetro speed es demasiado largo\"}");
     }
     if (speedResult == ESP_ERR_NOT_FOUND)
     {
@@ -124,7 +124,7 @@ static esp_err_t cmdHandler(httpd_req_t *req)
   {
     stopMotors();
     return sendApiError(req, "400 Bad Request",
-                        "{\"status\":\"error\",\"message\":\"invalid query\"}");
+                        "{\"status\":\"error\",\"message\":\"Consulta inválida\"}");
   }
 
   long parsedSpeed = 0;
@@ -133,7 +133,7 @@ static esp_err_t cmdHandler(httpd_req_t *req)
     stopMotors();
     return sendApiError(
         req, "400 Bad Request",
-        "{\"status\":\"error\",\"message\":\"speed must be an integer from 0 to 255\"}");
+        "{\"status\":\"error\",\"message\":\"speed debe ser un entero entre 0 y 255\"}");
   }
   uint8_t speed = static_cast<uint8_t>(parsedSpeed);
 
@@ -171,7 +171,7 @@ static esp_err_t cmdHandler(httpd_req_t *req)
     stopMotors();
     return sendApiError(
         req, "400 Bad Request",
-        "{\"status\":\"error\",\"message\":\"dir must be F, B, L, R, S or a full direction name\"}");
+        "{\"status\":\"error\",\"message\":\"dir debe ser F, B, L, R, S o el nombre completo de dirección\"}");
   }
 
   switch (cmd)
@@ -263,24 +263,24 @@ static esp_err_t fanHandler(httpd_req_t *req)
     {
       return sendApiError(
           req, "400 Bad Request",
-          "{\"status\":\"error\",\"message\":\"speed is required when query parameters are provided\"}");
+          "{\"status\":\"error\",\"message\":\"speed es obligatorio cuando se envían parámetros\"}");
     }
     if (speedResult != ESP_OK)
     {
       return sendApiError(req, "400 Bad Request",
-                          "{\"status\":\"error\",\"message\":\"speed is too long\"}");
+                          "{\"status\":\"error\",\"message\":\"El parámetro speed es demasiado largo\"}");
     }
     if (!parseDuty(speedParam, requestedDuty))
     {
       return sendApiError(
           req, "400 Bad Request",
-          "{\"status\":\"error\",\"message\":\"speed must be an integer from 0 to 255\"}");
+          "{\"status\":\"error\",\"message\":\"speed debe ser un entero entre 0 y 255\"}");
     }
   }
   else if (queryResult != ESP_ERR_NOT_FOUND)
   {
     return sendApiError(req, "400 Bad Request",
-                        "{\"status\":\"error\",\"message\":\"invalid query\"}");
+                        "{\"status\":\"error\",\"message\":\"Consulta inválida\"}");
   }
 
   uint8_t appliedDuty = 0;
@@ -288,7 +288,7 @@ static esp_err_t fanHandler(httpd_req_t *req)
   {
     return sendApiError(
         req, "503 Service Unavailable",
-        "{\"status\":\"error\",\"message\":\"fan PWM is unavailable\"}");
+        "{\"status\":\"error\",\"message\":\"El PWM del ventilador no está disponible\"}");
   }
 
   setCommonHeaders(req);
