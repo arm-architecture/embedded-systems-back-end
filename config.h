@@ -25,6 +25,7 @@ static constexpr char WIFI_PASS[] = "123456789Xx";
 #define GAS_ALERT_THRESHOLD_V 1.25f
 
 // L298N Motor Driver Pins
+// Motor A drives the left track; motor B drives the right track.
 #define MOTOR_A_IN1 14
 #define MOTOR_A_IN2 13
 // GPIO12 is the MTDI boot strap; keep it LOW at reset with an external pull-down.
