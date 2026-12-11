@@ -66,7 +66,7 @@ void turnLeft(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  setMotorDirections(false, true);
+  setMotorDirections(true, false);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 
@@ -74,7 +74,7 @@ void turnRight(uint8_t speed)
 {
   if (!motorPwmReady)
     return;
-  setMotorDirections(true, false);
+  setMotorDirections(false, true);
   ledcWrite(MOTOR_EN_PWM, speed);
 }
 
